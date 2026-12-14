@@ -323,6 +323,7 @@ function render() {
     : "Environ 2 minutes. Tu peux passer à la compilation depuis les Réglages si tu préfères.";
   $("#nvprof").disabled = !s.gpu.nvidia || !s.installed;
 
+  $("#dataPath").textContent = "Fichiers du lanceur : " + s.root;
   if (document.activeElement?.form !== $("#form")) fillForm(s.settings);
   renderEngineUpdate();
 }
@@ -380,6 +381,7 @@ $("#prepGo").onclick = () => run("prepare", "Préchauffage");
 $("#prepCancel").onclick = () => invoke("cancel");
 $("#logCancel").onclick = () => { chain = []; invoke("cancel"); };
 $("#logFolder").onclick = () => invoke("open_folder", { which: "logs" });
+$("#openData").onclick = () => invoke("open_folder", { which: "root" });
 $("#nvprof").onclick = async () => {
   toast("Confirme la demande de Windows…");
   try { await invoke("nvprofile"); toast("Profil NVIDIA appliqué ✔", "ok"); }

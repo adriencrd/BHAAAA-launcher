@@ -50,6 +50,7 @@ fn prepared_file(l: &Layout) -> PathBuf {
 #[derive(serde::Serialize)]
 struct Status {
     folder: String,
+    root: String,
     game: Option<String>,
     gpu: Gpu,
     tools: tools::Tools,
@@ -90,6 +91,7 @@ fn status(app: State<App>) -> Status {
     );
     Status {
         folder: l.exe_dir.display().to_string(),
+        root: l.root.display().to_string(),
         game: game_path(l, &s).map(|p| p.display().to_string()),
         gpu: gpu().clone(),
         tools: tools::check(),
