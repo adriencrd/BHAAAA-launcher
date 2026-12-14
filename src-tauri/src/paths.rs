@@ -31,21 +31,27 @@ impl Layout {
         }
     }
 
-    /// Les fichiers sont rangés à côté du lanceur quand il est posé dans le dossier du jeu.
-    /// Ailleurs (sur le Bureau, par exemple), ils vont dans les données d'application,
-    /// pour ne rien encombrer.
+    /// Les fichiers du lanceur sont rangés dans les données d'application,
+    /// jamais à côté de l'exécutable. Un dossier laissé par une version
+    /// précédente est déplacé une fois, pour ne rien réinstaller.
     pub fn from_exe() -> Layout {
         let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("BHAAAA.exe"));
         let dir = exe.parent().map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."));
         let beside = dir.join("BHAAAA");
-        let game_here = dir.join(crate::detect::GAME_EXE).exists();
-        if beside.exists() || game_here {
+        let Some(local) = std::env::var_os("LOCALAPPDATA") else {
             return Layout::with_root(&dir, &beside);
+        };
+        let root = PathBuf::from(local).join("BHAAAA");
+        if beside.exists() && !root.exists() {
+            if let Some(parent) = root.parent() {
+                let _ = std::fs::create_dir_all(parent);
+            }
+            // Même disque : le déplacement est immédiat. S'il échoue, on garde l'ancien dossier.
+            if std::fs::rename(&beside, &root).is_err() {
+                return Layout::with_root(&dir, &beside);
+            }
         }
-        match std::env::var_os("LOCALAPPDATA") {
-            Some(local) => Layout::with_root(&dir, &PathBuf::from(local).join("BHAAAA")),
-            None => Layout::with_root(&dir, &beside),
-        }
+        Layout::with_root(&dir, &root)
     }
 
     pub fn ensure(&self) -> std::io::Result<()> {
