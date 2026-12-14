@@ -20,7 +20,8 @@ L'application tient dans un fichier unique, `BHAAAA.exe`, à placer dans le doss
 
 1. Télécharger `BHAAAA.exe` depuis la page **Releases**.
 2. Placer le fichier dans le dossier du jeu.
-3. L'exécuter. L'application n'étant pas signée, Windows affiche un avertissement SmartScreen :
+3. L'exécuter. Le moteur et les runtimes sont téléchargés automatiquement au premier démarrage.
+   L'application n'étant pas signée, Windows affiche un avertissement SmartScreen :
    sélectionner **Informations complémentaires**, puis **Exécuter quand même**.
 4. Suivre les étapes affichées sur la page d'accueil, puis lancer le jeu.
 
@@ -32,7 +33,9 @@ Les fichiers produits par le lanceur sont regroupés dans un sous-dossier `BHAAA
 - Carte graphique compatible Direct3D 12.
 - Environ 10 Go d'espace disque disponible, davantage en mode compilation.
 
-## Compilation du lanceur
+## Compilation du lanceur (développement)
+
+Cette section ne concerne pas l'utilisation courante : le lanceur publié dans les Releases est prêt à l'emploi et installe le moteur automatiquement au premier démarrage.
 
 Prérequis : Node.js et Rust.
 

@@ -296,11 +296,25 @@ function render() {
 
   // moteur
   $("#engInstalled").textContent = s.installed ? clean(s.installed) : "Rien";
-  ["#engUpdate", "#engRuntimes", "#engTools", "#prepGo"].forEach((id) => ($(id).disabled = busy || s.running));
+  const blocked = busy || s.running;
+  ["#engUpdate", "#engRuntimes", "#engTools", "#prepGo"].forEach((id) => ($(id).disabled = blocked));
+
+  // Préchauffage : rien à faire s'il est déjà fait pour cette version.
+  $("#prepGo").disabled = blocked || s.prepared;
+  $("#prepGo").textContent = s.prepared ? "Déjà préchauffé ✔" : "Lancer le préchauffage";
+  $("#prepIntro").textContent = s.prepared
+    ? "C'est déjà fait pour cette version. Ce sera à refaire après une mise à jour du moteur ou un changement de console."
+    : "Prépare les shaders avant de jouer pour éviter les saccades. À refaire après chaque mise à jour du moteur ou changement de console.";
+
+  // Moteur : rien à faire si la version installée est la dernière publiée.
+  const upToDate = !!(s.installed && remote && !engineUpdateAvailable());
+  $("#engUpdate").disabled = blocked || upToDate;
+  $("#engUpdate").textContent = upToDate ? "Moteur à jour ✔" : build ? "Mettre à jour et compiler" : "Mettre à jour le moteur";
+  $("#engRuntimes").disabled = blocked || s.runtimes;
+  $("#engRuntimes").textContent = s.runtimes ? "Runtimes présents ✔" : "Télécharger les runtimes";
   const build = s.settings.install_mode === "build";
   $("#engTools").classList.toggle("hidden", !build || toolsReady(s.tools));
   $("#engTools2").textContent = build ? (toolsReady(s.tools) ? "Prêts" : "Incomplets") : "Pas nécessaires";
-  $("#engUpdate").textContent = build ? "Mettre à jour et compiler" : "Mettre à jour le moteur";
   $("#engIntro").textContent = build
     ? "Les sources sont téléchargées puis compilées sur ton PC."
     : "Le moteur est téléchargé déjà compilé, et son empreinte est vérifiée avant installation.";
@@ -374,7 +388,6 @@ $("#nvprof").onclick = async () => {
 
 // ---------- mises à jour du moteur ----------
 let remote = null;      // dernière version publiée du moteur
-let dismissed = false;  // « Plus tard » cliqué pour cette version
 
 function engineUpdateAvailable() {
   return !!(remote && st && st.installed && !st.installed.startsWith(remote));
@@ -388,7 +401,7 @@ function renderEngineUpdate() {
     askUpdate("Mise à jour du moteur", "La version " + remote + " est disponible (tu es en " + clean(st.installed) + ").", fullUpdate);
   }
   $("#navdot").classList.toggle("hidden", !avail);
-  $("#engbanner").classList.toggle("hidden", !avail || dismissed);
+  $("#engbanner").classList.toggle("hidden", !avail);
   if (!avail) return;
   $("#engbantext").textContent = "Mise à jour du moteur : " + remote;
   $("#engbansub").textContent = "Tu es en " + clean(st.installed) + ". La compilation prend environ 5 minutes.";
@@ -401,7 +414,6 @@ async function checkEngine(manual) {
   $("#engRemote").textContent = remote || "Hors ligne";
   if (manual) {
     $("#engCheck").disabled = false;
-    dismissed = false;
     toast(engineUpdateAvailable() ? "Mise à jour disponible : " + remote
       : remote ? "Le moteur est à jour ✔" : "Impossible de vérifier (connexion ?)", engineUpdateAvailable() ? "" : "ok");
   }
@@ -410,7 +422,6 @@ async function checkEngine(manual) {
 
 $("#engCheck").onclick = () => checkEngine(true);
 $("#engbango").onclick = fullUpdate;
-$("#engbanlater").onclick = () => { dismissed = true; renderEngineUpdate(); };
 
 // ---------- fenêtre de mise à jour ----------
 let modalQueue = [];
@@ -463,9 +474,20 @@ async function applySelf() {
 $("#selfCheck").onclick = () => { if (selfRel && $("#selfCheck").textContent !== "Vérifier") applySelf(); else checkSelf(true); };
 $("#updgo").onclick = applySelf;
 
+// Premier lancement : si le jeu est là et que rien n'est installé, on démarre tout seul.
+async function firstRun() {
+  if (!st || st.job || st.running) return;
+  if (st.settings.install_mode === "build") return;   // jamais une compilation d'une heure sans accord
+  if (!st.game) return;
+  if (st.installed && st.runtimes) return;
+  toast("Premier lancement : installation automatique du moteur.");
+  await fullUpdate();
+}
+
 // ---------- démarrage ----------
 (async () => {
   await refresh();
+  firstRun();
   checkEngine(false);
   setInterval(() => checkEngine(false), 30 * 60 * 1000);   // revérifie toutes les 30 min
   checkSelf(false);
