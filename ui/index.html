@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>BHAAAA launcher</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
+  <!-- barre de titre -->
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="tb-left" data-tauri-drag-region><img src="logo.png" alt=""><span data-tauri-drag-region>BHAAAA launcher</span></div>
+    <div class="tb-btns">
+      <button id="wmin" title="Réduire"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button id="wmax" title="Agrandir"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button id="wclose" class="close" title="Fermer"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <div class="brandimg"><img src="logo.png" alt=""></div>
+        <div><b>BHAAAA</b><small>launcher</small></div>
+      </div>
+      <nav>
+        <button data-page="accueil" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+        <button data-page="moteur"><i id="navdot" class="navdot hidden"></i><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg>Moteur</button>
+        <button data-page="prechauffage"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-7.5z"/></svg>Préchauffage</button>
+        <button data-page="reglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
+        <button data-page="journal"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg>Journal</button>
+      </nav>
+      <div class="foot">
+        <div id="jobbadge" class="jobbadge hidden"><span class="spinner"></span><span id="jobtext"></span></div>
+        <div class="gpucard"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/></svg><div><small>Carte graphique</small><b id="gpuname">…</b></div></div>
+        <small id="ver" class="ver"></small>
+      </div>
+    </aside>
+
+    <main>
+      <div id="update" class="banner hidden">
+        <span>✨ Nouvelle version du lanceur : <b id="updtag"></b></span>
+        <button id="updgo" class="btn small primary">Mettre à jour</button>
+      </div>
+
+      <!-- ACCUEIL -->
+      <section id="accueil" class="page on">
+        <div id="engbanner" class="banner engbanner hidden">
+          <span><b id="engbantext"></b><small id="engbansub"></small></span>
+          <div class="row" style="margin:0">
+            <button id="engbanlater" class="btn ghost small">Plus tard</button>
+            <button id="engbango" class="btn primary small">Mettre à jour</button>
+          </div>
+        </div>
+        <div class="hero">
+          <div class="herotext">
+            <div class="eyebrow" id="eyebrow">BIENVENUE</div>
+            <h1 class="title">BHAAAA</h1>
+            <p id="herosub" class="sub">Vérification de ton PC…</p>
+            <div class="chips" id="chips"></div>
+            <div class="playrow">
+              <button id="play" class="play" disabled><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>JOUER</span></button>
+              <button id="stopgame" class="btn ghost hidden">Quitter le jeu</button>
+            </div>
+          </div>
+          <div class="catwrap"><div class="halo"></div><img src="logo.png" class="cat" alt=""></div>
+        </div>
+
+        <div class="sectionhead">
+          <h2>Mise en route</h2>
+          <div class="meter"><div class="ring" id="ring"><span id="ringtext">0/5</span></div><small>étapes prêtes</small></div>
+        </div>
+        <div class="steps" id="steps"></div>
+      </section>
+
+      <!-- MOTEUR -->
+      <section id="moteur" class="page">
+        <div class="pagehead"><h1>Moteur</h1><p id="engIntro">—</p></div>
+        <div class="cards">
+          <div class="card"><small>Installé</small><b id="engInstalled">—</b></div>
+          <div class="card"><small>Dernière version</small><b id="engRemote">…</b></div>
+          <div class="card"><small>Outils de compilation</small><b id="engTools2">—</b></div>
+        </div>
+        <div class="row">
+          <button id="engUpdate" class="btn primary">Mettre à jour et compiler</button>
+          <button id="engRuntimes" class="btn">Télécharger les runtimes</button>
+          <button id="engTools" class="btn">Installer les outils manquants</button>
+          <button id="engCheck" class="btn ghost">Vérifier maintenant</button>
+        </div>
+        <p class="hint" id="engHint"></p>
+      </section>
+
+      <!-- PRECHAUFFAGE -->
+      <section id="prechauffage" class="page">
+        <div class="pagehead"><h1>Préchauffage</h1><p>Prépare les shaders avant de jouer pour éviter les saccades. À refaire après chaque mise à jour du moteur ou changement de console.</p></div>
+        <div class="row">
+          <button id="prepGo" class="btn primary">Lancer le préchauffage</button>
+          <button id="prepCancel" class="btn ghost">Annuler</button>
+        </div>
+        <div class="work" id="prepWork">
+          <div class="workhead"><span class="spinner big"></span><b id="prepFun">Au repos</b><span class="pct" id="prepPct"></span></div>
+          <div class="progress" id="prepProg"><div id="prepBar"></div></div>
+          <small id="prepStep" class="workstep">Clique sur « Lancer le préchauffage ».</small>
+        </div>
+      </section>
+
+      <!-- REGLAGES -->
+      <section id="reglages" class="page">
+        <div class="pagehead"><h1>Réglages</h1><p>Tout est enregistré automatiquement et appliqué au prochain lancement.</p></div>
+        <div class="presets">
+          <button data-preset="qualite" class="preset"><b>Qualité</b><small>Image la plus nette · DLSS Qualité · génération x2</small></button>
+          <button data-preset="fluide" class="preset"><b>Fluide</b><small>Plus d'images par seconde · DLSS Équilibré · génération x2</small></button>
+        </div>
+        <form id="form" class="form">
+          <div class="group"><div class="gtitle">Jeu</div>
+            <label class="wide">Emplacement du jeu
+              <div class="pick"><input name="game" readonly placeholder="Détection automatique"><button type="button" id="pickGame" class="btn small">Choisir…</button></div>
+            </label>
+            <label>Console
+              <select name="console"><option value="series-s">Xbox Series S · plus fluide</option><option value="series-x">Xbox Series X · plus beau</option></select>
+            </label>
+            <label>Installation du moteur
+              <select name="install_mode"><option value="download">Téléchargement rapide (conseillé)</option><option value="build">Compiler depuis les sources (long)</option></select>
+            </label>
+            <label>Version du moteur
+              <select name="channel"><option value="tag">Dernière version publiée (conseillé)</option><option value="main">Dernier commit (expérimental)</option></select>
+            </label>
+          </div>
+          <div class="group"><div class="gtitle">Image</div>
+            <label>Résolution
+              <select name="resolution"><option value="">Auto (taille de l'écran)</option><option>1920x1080</option><option>2560x1080</option><option>2560x1440</option><option>3440x1440</option><option>3840x2160</option></select>
+            </label>
+            <label>Mise à l'échelle
+              <select name="upscaler"><option value="dlss">DLSS (NVIDIA)</option><option value="fsr">FSR</option><option value="off">Aucune</option></select>
+            </label>
+            <label>Mode
+              <select name="mode"><option value="quality">Qualité</option><option value="balanced">Équilibré</option><option value="performance">Performance</option></select>
+            </label>
+            <label>Génération d'images
+              <select name="frame_generation"><option value="2x">Activée (x2)</option><option value="off">Désactivée</option></select>
+            </label>
+            <label>Limite d'images
+              <select name="frame_rate"><option value="30">30 i/s</option><option value="40">40 i/s</option><option value="60">60 i/s</option><option value="0">Illimitée</option></select>
+            </label>
+            <label>Affichage
+              <select name="display_mode"><option value="borderless">Plein écran fenêtré</option><option value="fullscreen">Plein écran</option></select>
+            </label>
+          </div>
+          <div class="group"><div class="gtitle">Contrôles</div>
+            <label>Contrôles
+              <select name="controls"><option value="pad">Manette</option><option value="mnk">Clavier et souris</option></select>
+            </label>
+            <label>Icônes des boutons
+              <select name="prompts"><option value="xbox">Xbox</option><option value="playstation">PlayStation</option><option value="keyboard">Clavier</option></select>
+            </label>
+            <label class="switch"><input type="checkbox" name="skip_intro"><span class="knob"></span>Passer les vidéos d'intro</label>
+          </div>
+        </form>
+        <div class="panel nv">
+          <div><b>Lanceur BHAAAA</b><p class="hint" id="selfText">Version actuelle.</p></div>
+          <button id="selfCheck" class="btn">Vérifier</button>
+        </div>
+        <div class="panel nv">
+          <div><b>Profil carte NVIDIA</b><p class="hint">Agrandit le tas de shaders du pilote pour le moteur (évite certains plantages). Windows demande une confirmation administrateur.</p></div>
+          <button id="nvprof" class="btn">Appliquer</button>
+        </div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section id="journal" class="page">
+        <div class="pagehead"><h1>Progression</h1><p>Ce que fait le lanceur en ce moment.</p></div>
+        <div class="work big">
+          <div class="workhead"><span class="spinner big" id="jobSpin"></span><b id="jobFun">Rien en cours</b><span class="pct" id="jobPct"></span></div>
+          <div class="progress" id="jobProg"><div id="jobBar"></div></div>
+          <small id="jobStep" class="workstep">Tout est calme. Le chat dort.</small>
+        </div>
+        <div class="row">
+          <button id="logCancel" class="btn ghost">Annuler l'opération</button>
+          <button id="logToggle" class="btn ghost">Afficher les détails</button>
+          <button id="logFolder" class="btn ghost">Ouvrir le dossier des journaux</button>
+        </div>
+        <pre id="log" class="console hidden"></pre>
+      </section>
+    </main>
+  </div>
+  <div id="modal" class="modal hidden">
+    <div class="modalbox">
+      <img src="logo.png" class="modalcat" alt="">
+      <h2 id="modalTitle">Mise à jour disponible</h2>
+      <p id="modalText"></p>
+      <div class="modalrow">
+        <button id="modalLater" class="btn ghost">Plus tard</button>
+        <button id="modalGo" class="btn primary">Mettre à jour</button>
+      </div>
+    </div>
+  </div>
+  <div id="toasts" class="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>
