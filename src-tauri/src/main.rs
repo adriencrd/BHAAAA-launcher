@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod detect;
+mod discord;
 mod engine;
 mod game;
 mod jobs;
@@ -20,6 +21,7 @@ use tauri::{AppHandle, State};
 struct App {
     layout: Layout,
     jobs: Jobs,
+    discord: discord::Discord,
 }
 
 static GPU: OnceLock<Gpu> = OnceLock::new();
@@ -67,6 +69,25 @@ fn status(app: State<App>) -> Status {
     let s = settings(l);
     let installed = engine::installed_version(l);
     let prepared = std::fs::read_to_string(prepared_file(l)).ok().map(|p| Some(p.trim().to_string()) == installed).unwrap_or(false);
+    let busy = app.jobs.running();
+    let running = game::is_running();
+    app.discord.set_enabled(s.discord);
+    app.discord.set(
+        if running { "En jeu" } else if busy.is_some() { "Préparation" } else { "Dans le lanceur" },
+        &if running {
+            format!("{} · {}", if s.console == "series-x" { "Series X" } else { "Series S" },
+                if s.frame_generation == "off" { "sans génération" } else { "génération x2" })
+        } else {
+            match busy.as_deref() {
+                Some("compilation") => "Compilation du moteur".into(),
+                Some("telechargement") => "Téléchargement du moteur".into(),
+                Some("prechauffage") => "Préchauffage des shaders".into(),
+                Some("runtimes") => "Téléchargement des runtimes".into(),
+                Some("outils") => "Installation des outils".into(),
+                _ => "Au repos".to_string(),
+            }
+        },
+    );
     Status {
         folder: l.exe_dir.display().to_string(),
         game: game_path(l, &s).map(|p| p.display().to_string()),
@@ -76,8 +97,8 @@ fn status(app: State<App>) -> Status {
         installed,
         runtimes: engine::runtimes_ok(l, gpu().nvidia),
         prepared,
-        running: game::is_running(),
-        job: app.jobs.running(),
+        running,
+        job: busy,
         settings: s,
         version: env!("CARGO_PKG_VERSION").into(),
     }
@@ -300,7 +321,11 @@ fn main() {
     });
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .manage(App { layout, jobs: Jobs::default() })
+        .manage(App { layout, jobs: Jobs::default(), discord: {
+            let d = discord::Discord::default();
+            d.start();
+            d
+        } })
         .invoke_handler(tauri::generate_handler![
             status,
             remote_version,

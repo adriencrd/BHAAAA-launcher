@@ -33,6 +33,8 @@ pub struct Settings {
     pub channel: String,
     /// "download" (moteur déjà compilé, vérifié) ou "build" (compilation locale).
     pub install_mode: String,
+    /// Afficher le statut sur Discord.
+    pub discord: bool,
 }
 
 impl Default for Settings {
@@ -52,6 +54,7 @@ impl Default for Settings {
             skip_intro: true,
             channel: "tag".into(),
             install_mode: "download".into(),
+            discord: true,
         }
     }
 }
